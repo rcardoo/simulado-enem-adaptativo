@@ -1,7 +1,12 @@
-import pytest
+from io import BytesIO
+from pathlib import Path
 
+import pytest
+from pypdf import PdfReader
+
+from simulado import relatorio
 from simulado.ambiente import Simulado, regra_perto_do_nivel
-from simulado.config import ORDEM_AREAS
+from simulado.config import AREAS, ORDEM_AREAS
 from simulado.relatorio import gerar_pdf, resultado_da_area
 
 
@@ -36,9 +41,19 @@ def test_quem_acerta_tudo_tem_nota_maior(banco, habilidades, rng):
     assert bom.erradas.empty and bom.revisar.empty
 
 
-@pytest.mark.parametrize("areas", [["CH"], ORDEM_AREAS])
-def test_pdf_e_gerado(banco, habilidades, rng, areas):
+@pytest.mark.parametrize("fonte_do_sistema", [True, False], ids=["fonte-do-sistema", "fonte-reserva"])
+@pytest.mark.parametrize("areas", [["CH"], ORDEM_AREAS], ids=["uma-area", "enem-completo"])
+def test_pdf_e_gerado(banco, habilidades, rng, monkeypatch, areas, fonte_do_sistema):
+    if not fonte_do_sistema:
+        monkeypatch.setattr(relatorio, "FONTES", {"": Path("inexistente.ttf"), "B": Path("inexistente.ttf")})
     resultados = [_aplicar(banco, habilidades, rng, area, lambda i: i % 2 == 0) for area in areas]
     pdf = gerar_pdf(resultados, "Aluno Teste")
+
     assert pdf.startswith(b"%PDF")
-    assert len(pdf) > 5_000
+    paginas = PdfReader(BytesIO(pdf)).pages
+    paginas_minimas = len(areas) + 1 if len(areas) > 1 else 1
+    assert len(paginas) >= paginas_minimas
+    texto = "\n".join(pagina.extract_text() for pagina in paginas)
+    assert "Aluno Teste" in texto
+    for area in areas:
+        assert AREAS[area] in texto
