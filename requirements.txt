@@ -1,0 +1,5 @@
+numpy>=2.0
+pandas>=2.2
+streamlit>=1.46
+fpdf2>=2.8
+pypdf>=4.0

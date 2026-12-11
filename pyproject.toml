@@ -1,0 +1,31 @@
+[project]
+name = "simulado-enem-adaptativo"
+version = "1.0.0"
+description = "Simulado adaptativo do ENEM em que um agente de Q-learning escolhe a dificuldade de cada questão."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "streamlit>=1.46",
+    "fpdf2>=2.8",
+    "pypdf>=4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"simulado/paginas/sobre.py" = ["E501"]
